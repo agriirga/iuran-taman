@@ -1,0 +1,1203 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <title>Infaq Rutin — Kelompok Taman</title>
+  <style>
+    :root {
+      --primary: #065f46;       /* Hijau Zamrud Madinah */
+      --primary-dark: #064e3b;
+      --accent: #d97706;        /* Emas hangat */
+      --bg: #f0f5f3;
+      --card: rgba(255, 255, 255, 0.96);
+      --text: #0f172a;
+      --muted: #64748b;
+      --border: #dce5e1;
+      --green: #15803d;
+      --green-bg: #dcfce7;
+      --amber: #b45309;
+      --amber-bg: #fef3c7;
+      --blue: #1d4ed8;
+      --blue-bg: #dbeafe;
+      --red: #b91c1c;
+      --red-bg: #fee2e2;
+      --radius: 14px;
+      --shadow: 0 3px 12px rgba(6, 78, 59, 0.08);
+    }
+    *, *::before, *::after { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+    html, body {
+      width: 100%;
+      max-width: 100%;
+      overflow-x: hidden;
+      margin: 0;
+      padding: 0;
+    }
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      color: var(--text);
+      font-size: 14px;
+      line-height: 1.45;
+      padding-bottom: 92px;
+      min-height: 100vh;
+      background-color: var(--bg);
+      background-image:
+        url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='80' height='80' viewBox='0 0 80 80'%3E%3Cg fill='none' stroke='%23065f46' stroke-opacity='0.06' stroke-width='1'%3E%3Cpath d='M40 0 L52 28 L80 40 L52 52 L40 80 L28 52 L0 40 L28 28 Z'/%3E%3Ccircle cx='40' cy='40' r='14'/%3E%3Cpath d='M0 0 L28 28 M80 0 L52 28 M0 80 L28 52 M80 80 L52 52'/%3E%3C/g%3E%3C/svg%3E"),
+        linear-gradient(180deg, rgba(6, 95, 70, 0.06) 0%, rgba(240, 245, 243, 0.92) 38%, rgba(254, 243, 199, 0.25) 100%);
+      background-attachment: fixed;
+    }
+
+    /* Siluet Masjid Nabawi & Mekah halus di latar bawah */
+    .islamic-skyline {
+      position: fixed; left: 0; right: 0; bottom: 56px; height: 130px;
+      pointer-events: none; z-index: 0; opacity: 0.10;
+      background-repeat: repeat-x; background-position: bottom center; background-size: auto 120px;
+      background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 600 140' preserveAspectRatio='none'%3E%3Cpath fill='%23064e3b' d='M0 140 L0 112 L25 112 L25 95 C25 82 40 74 48 64 C56 74 71 82 71 95 L71 112 L92 112 L92 48 L96 42 L99 20 L102 42 L106 48 L106 112 L130 112 L130 92 Q155 72 180 92 L180 112 L205 112 L205 88 C205 62 245 48 265 28 C285 48 325 62 325 88 L325 112 L348 112 L348 44 L352 38 L355 14 L358 38 L362 44 L362 112 L386 112 L386 90 Q412 72 438 90 L438 112 L462 112 L462 72 L528 72 L528 112 L550 112 L550 54 L554 48 L557 26 L560 48 L564 54 L564 112 L600 112 L600 140 Z'/%3E%3Crect x='462' y='82' width='66' height='5' fill='%23d97706'/%3E%3C/svg%3E");
+    }
+
+    /* Header Mobile-Safe */
+    .topbar {
+      position: sticky; top: 0; z-index: 40;
+      width: 100%;
+      background: linear-gradient(135deg, #064e3b 0%, #065f46 65%, #047857 100%);
+      color: #fff;
+      padding: 10px 12px;
+      display: flex; align-items: center; justify-content: space-between; gap: 8px;
+      border-bottom: 3px solid var(--accent);
+      box-shadow: 0 3px 10px rgba(6, 78, 59, 0.22);
+    }
+    .topbar-brand { display: flex; align-items: center; gap: 6px; min-width: 0; flex-shrink: 0; }
+    .topbar h1 { margin: 0; font-size: 15px; font-weight: 700; white-space: nowrap; }
+    .topbar .user-chip {
+      font-size: 11px; background: rgba(255,255,255,0.16); padding: 5px 9px;
+      border-radius: 999px; display: flex; align-items: center; gap: 6px;
+      border: 1px solid rgba(255,255,255,0.2);
+      min-width: 0; max-width: 52%;
+    }
+    #hdrName {
+      overflow: hidden; text-overflow: ellipsis; white-space: nowrap; max-width: 110px;
+    }
+
+    /* Container */
+    .container { position: relative; z-index: 1; width: 100%; max-width: 640px; margin: 0 auto; padding: 12px; }
+
+    /* Login Screen */
+    .login-wrap {
+      min-height: 100vh; width: 100%;
+      display: flex; align-items: center; justify-content: center;
+      padding: 18px; position: relative; overflow: hidden;
+      background:
+        url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='72' height='72' viewBox='0 0 72 72'%3E%3Cg fill='none' stroke='%23fde68a' stroke-opacity='0.12' stroke-width='1'%3E%3Cpath d='M36 0 L47 25 L72 36 L47 47 L36 72 L25 47 L0 36 L25 25 Z'/%3E%3Ccircle cx='36' cy='36' r='12'/%3E%3C/g%3E%3C/svg%3E"),
+        linear-gradient(165deg, #022c22 0%, #065f46 42%, #0f766e 68%, #d97706 115%);
+    }
+    .login-wrap::after {
+      content: ""; position: absolute; left: 0; right: 0; bottom: 0; height: 160px;
+      pointer-events: none; opacity: 0.28;
+      background-repeat: repeat-x; background-position: bottom center; background-size: auto 155px;
+      background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 600 160' preserveAspectRatio='none'%3E%3Cpath fill='%23022c22' d='M0 160 L0 128 L28 128 L28 106 C28 90 46 80 56 68 C66 80 84 90 84 106 L84 128 L104 128 L104 54 L108 46 L112 18 L116 46 L120 54 L120 128 L148 128 L148 104 Q176 82 204 104 L204 128 L230 128 L230 98 C230 68 272 52 296 28 C320 52 362 68 362 98 L362 128 L386 128 L386 48 L390 40 L394 12 L398 40 L402 48 L402 128 L430 128 L430 102 Q458 82 486 102 L486 128 L510 128 L510 82 L576 82 L576 128 L600 128 L600 160 Z'/%3E%3Crect x='510' y='94' width='66' height='6' fill='%23fbbf24'/%3E%3C/svg%3E");
+    }
+    .login-card {
+      position: relative; z-index: 2; width: 100%; max-width: 380px;
+      background: rgba(255,255,255,0.97); border-radius: 18px; padding: 24px 20px;
+      border-top: 4px solid var(--accent); box-shadow: 0 18px 40px rgba(2, 44, 34, 0.35);
+    }
+    .login-badge {
+      display: inline-flex; align-items: center; gap: 6px;
+      background: #ecfdf5; color: var(--primary-dark); border: 1px solid #a7f3d0;
+      padding: 4px 10px; border-radius: 999px; font-size: 11px; font-weight: 700; margin-bottom: 10px;
+    }
+    .login-card h2 { margin: 0 0 4px; font-size: 20px; color: var(--primary-dark); }
+    .login-card p { margin: 0 0 18px; color: var(--muted); font-size: 13px; }
+
+    /* Cards */
+    .card {
+      width: 100%;
+      background: var(--card); border-radius: var(--radius); padding: 13px 14px;
+      margin-bottom: 10px; box-shadow: var(--shadow); border: 1px solid var(--border);
+    }
+    .card-title {
+      font-size: 15px; font-weight: 700; margin: 0 0 10px;
+      display: flex; justify-content: space-between; align-items: center; gap: 8px;
+      color: var(--primary-dark);
+    }
+    .section-label {
+      font-size: 12px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.6px;
+      color: var(--primary-dark);
+      background: linear-gradient(90deg, #ecfdf5 0%, #fef3c7 100%);
+      border-left: 4px solid var(--accent);
+      padding: 7px 10px; border-radius: 8px; margin: 12px 0 6px;
+    }
+
+    /* Badges */
+    .badge {
+      display: inline-block; font-size: 10.5px; font-weight: 700; padding: 2px 8px;
+      border-radius: 999px; letter-spacing: 0.3px; white-space: nowrap;
+    }
+    .badge-DRAFT { background: var(--amber-bg); color: var(--amber); }
+    .badge-SUBMITTED { background: var(--blue-bg); color: var(--blue); }
+    .badge-TERVERIFIKASI { background: var(--green-bg); color: var(--green); }
+    .badge-DITOLAK { background: var(--red-bg); color: var(--red); }
+
+    /* Forms */
+    .form-group { margin-bottom: 10px; min-width: 0; }
+    label { display: block; font-size: 12px; font-weight: 600; color: #334155; margin-bottom: 4px; }
+    input[type="text"], input[type="password"], input[type="number"], select {
+      width: 100%; max-width: 100%; padding: 9px 11px; border: 1px solid #cbd5e1; border-radius: 10px;
+      font-size: 14px; background: #fff; color: var(--text); outline: none;
+    }
+    input:focus, select:focus { border-color: var(--primary); box-shadow: 0 0 0 3px rgba(6, 95, 70, 0.14); }
+    .grid-2 { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 8px; }
+
+    /* Proporsional & anti-overflow di HP 360px */
+    .comp-row {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) minmax(126px, 44%);
+      align-items: center;
+      gap: 10px;
+      padding: 8px 0;
+      border-bottom: 1px dashed var(--border);
+    }
+    .comp-row:last-child { border-bottom: none; }
+    .comp-name {
+      font-size: 13px; font-weight: 600; color: #1e293b;
+      word-break: break-word; line-height: 1.3; min-width: 0;
+    }
+    .comp-name .req { color: var(--red); margin-left: 2px; }
+    .comp-name .rate-hint { display: block; font-size: 11px; font-weight: 500; color: var(--muted); margin-top: 2px; }
+    .money-wrap { position: relative; width: 100%; min-width: 0; }
+    .money-prefix {
+      position: absolute; left: 9px; top: 50%; transform: translateY(-50%);
+      font-size: 11px; font-weight: 700; color: var(--muted); pointer-events: none;
+    }
+    input.comp-input {
+      width: 100%; padding: 8px 9px 8px 27px; text-align: right;
+      font-weight: 700; font-size: 14px; font-variant-numeric: tabular-nums;
+    }
+
+    /* Buttons */
+    .btn {
+      display: inline-flex; align-items: center; justify-content: center; gap: 5px;
+      padding: 9px 12px; border-radius: 10px; border: none; font-size: 13px;
+      font-weight: 600; cursor: pointer; white-space: nowrap; flex-shrink: 0;
+    }
+    .btn:active { opacity: 0.88; transform: scale(0.99); }
+    .btn:disabled { opacity: 0.5; cursor: not-allowed; }
+    .btn-block { width: 100%; }
+    .btn-primary { background: var(--primary); color: #fff; }
+    .btn-blue { background: var(--blue); color: #fff; }
+    .btn-green { background: var(--green); color: #fff; }
+    .btn-outline { background: #fff; color: var(--text); border: 1px solid #cbd5e1; }
+    .btn-danger-outline { background: #fff; color: var(--red); border: 1px solid #fca5a5; }
+    .btn-sm { padding: 6px 10px; font-size: 12px; border-radius: 8px; }
+    .btn-row { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 10px; }
+
+    /* Pagination Bar */
+    .pager {
+      display: flex; justify-content: space-between; align-items: center; gap: 8px;
+      margin: 12px 0 4px; font-size: 12px; color: var(--muted);
+    }
+
+    /* Floating Action Button */
+    .fab {
+      position: fixed; right: 16px; bottom: 76px; z-index: 35;
+      width: 52px; height: 52px; border-radius: 50%; border: 2px solid #fde68a;
+      background: linear-gradient(135deg, #065f46, #047857);
+      color: #fff; font-size: 26px; line-height: 1;
+      box-shadow: 0 6px 16px rgba(6, 78, 59, 0.38); cursor: pointer;
+      display: flex; align-items: center; justify-content: center;
+    }
+
+    /* Bottom Nav */
+    .bottom-nav {
+      position: fixed; bottom: 0; left: 0; right: 0; width: 100%; z-index: 40;
+      background: rgba(255,255,255,0.98); border-top: 1px solid var(--border);
+      display: flex; justify-content: space-around; padding: 6px 2px 8px;
+      box-shadow: 0 -2px 10px rgba(6, 78, 59, 0.08);
+    }
+    .nav-btn {
+      background: none; border: none; color: var(--muted); font-size: 11px; font-weight: 600;
+      display: flex; flex-direction: column; align-items: center; gap: 2px;
+      cursor: pointer; padding: 4px 6px; border-radius: 8px; flex: 1; max-width: 84px;
+    }
+    .nav-btn.active { color: var(--primary-dark); background: #ecfdf5; }
+    .nav-icon { font-size: 17px; line-height: 1; }
+
+    /* Total Sticky Bar */
+    .total-box {
+      background: linear-gradient(135deg, #064e3b 0%, #065f46 100%);
+      color: #fff; border-radius: var(--radius); border-left: 4px solid var(--accent);
+      padding: 12px 14px; display: flex; justify-content: space-between; align-items: center; gap: 8px;
+      margin: 12px 0;
+    }
+    .total-box .amt { font-size: 17px; font-weight: 800; color: #fde047; font-variant-numeric: tabular-nums; }
+
+    /* IR Item Card */
+    .ir-card { display: flex; justify-content: space-between; align-items: center; gap: 10px; width: 100%; }
+    .ir-meta { min-width: 0; flex: 1; }
+    .ir-meta .period { font-size: 14px; font-weight: 700; color: #0f172a; word-break: break-word; }
+    .ir-meta .amount {
+      font-size: 13.5px; color: #334155; margin-top: 3px; font-variant-numeric: tabular-nums;
+      display: flex; flex-wrap: wrap; align-items: center; gap: 6px;
+    }
+    .ir-meta .sub { font-size: 11px; color: var(--muted); margin-top: 3px; word-break: break-word; }
+
+    /* Modal */
+    .modal-backdrop {
+      position: fixed; inset: 0; background: rgba(2, 44, 34, 0.55); z-index: 60;
+      display: none; align-items: flex-end; justify-content: center;
+    }
+    .modal-backdrop.open { display: flex; }
+    .modal-sheet {
+      width: 100%; max-width: 640px; max-height: 88vh; overflow-y: auto;
+      background: #fff; border-radius: 18px 18px 0 0; padding: 16px 14px 24px;
+      border-top: 4px solid var(--accent);
+    }
+    .detail-table { width: 100%; border-collapse: collapse; font-size: 13px; margin: 10px 0; }
+    .detail-table td { padding: 7px 4px; border-bottom: 1px solid var(--border); }
+    .detail-table td:last-child { text-align: right; font-weight: 600; font-variant-numeric: tabular-nums; white-space: nowrap; }
+
+    /* Toast & Loader */
+    .toast {
+      position: fixed; top: 62px; left: 50%; transform: translateX(-50%); z-index: 80;
+      background: #064e3b; color: #fff; padding: 10px 14px; border-radius: 10px;
+      font-size: 12.5px; font-weight: 600; display: none; width: max-content; max-width: 92vw; text-align: center;
+      box-shadow: 0 8px 20px rgba(0,0,0,0.22);
+    }
+    .toast.err { background: var(--red); }
+    .toast.ok { background: var(--green); }
+    .loading-overlay {
+      position: fixed; inset: 0; background: rgba(240,245,243,0.75); z-index: 70;
+      display: none; align-items: center; justify-content: center; font-weight: 700; color: var(--primary-dark);
+    }
+    .empty-state { text-align: center; padding: 28px 14px; color: var(--muted); }
+    .warn-box {
+      background: #fffbeb; border: 1px solid #fcd34d; color: #92400e;
+      padding: 8px 10px; border-radius: 8px; font-size: 12px; margin-bottom: 10px;
+    }
+    .hidden { display: none !important; }
+  </style>
+</head>
+<body>
+  <div id="toast" class="toast"></div>
+  <div id="loader" class="loading-overlay">Memproses data...</div>
+
+  <!-- LOGIN VIEW -->
+  <div id="loginView" class="login-wrap">
+    <div class="login-card">
+      <div class="login-badge">🕌 Infaq Rutin Organisasi</div>
+      <h2>Kelompok Taman</h2>
+      <p>Silakan masuk dengan username dan kode unik Anda.</p>
+      <form id="loginForm" onsubmit="handleLogin(event)">
+        <div class="form-group">
+          <label>Username</label>
+          <input type="text" id="loginUser" placeholder="Masukkan username" autocomplete="username" required>
+        </div>
+        <div class="form-group">
+          <label>Kode Unik</label>
+          <input type="password" id="loginKode" placeholder="Masukkan kode unik" autocomplete="current-password" required>
+        </div>
+        <button type="submit" class="btn btn-primary btn-block">Masuk</button>
+      </form>
+    </div>
+  </div>
+
+  <!-- MAIN APP VIEW -->
+  <div id="appView" class="hidden">
+    <div class="islamic-skyline"></div>
+    <header class="topbar">
+      <div class="topbar-brand">
+        <span style="font-size:17px;">🕌</span>
+        <h1>Kelompok Taman</h1>
+      </div>
+      <div class="user-chip">
+        <span id="hdrName"></span>
+        <span style="opacity:.6">|</span>
+        <a href="javascript:void(0)" onclick="handleLogout()" style="color:#fde68a;text-decoration:none;font-weight:700;flex-shrink:0;">Keluar</a>
+      </div>
+    </header>
+
+    <main class="container">
+      <!-- TAB: IR SAYA -->
+      <section id="tab-myir" class="tab-section">
+        <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;gap:8px;">
+          <h3 style="margin:0;font-size:16px;color:var(--primary-dark);">IR Saya</h3>
+          <button class="btn btn-sm btn-outline" onclick="loadMyIR()">Muat Ulang</button>
+        </div>
+        <div class="card" style="padding:10px 12px;">
+          <div class="grid-2">
+            <div class="form-group" style="margin-bottom:0;">
+              <label>Filter Tahun</label>
+              <select id="myFilterTahun" onchange="STATE.myPage=1; renderMyIRList();"></select>
+            </div>
+            <div class="form-group" style="margin-bottom:0;">
+              <label>Tampil / Halaman</label>
+              <select id="myPageSize" onchange="STATE.myPage=1; renderMyIRList();">
+                <option value="5" selected>5 / hal</option>
+                <option value="10">10 / hal</option>
+                <option value="20">20 / hal</option>
+                <option value="999">Semua</option>
+              </select>
+            </div>
+          </div>
+        </div>
+        <div id="myIrList"></div>
+        <div id="myIrPager" class="pager hidden"></div>
+        <button class="fab" title="Buat IR Baru" onclick="openCreateIR(null)">+</button>
+      </section>
+
+      <!-- TAB: BUAT / EDIT IR -->
+      <section id="tab-formir" class="tab-section hidden">
+        <div class="card">
+          <div class="card-title">
+            <span id="formIrHeading">Buat IR Baru</span>
+            <button class="btn btn-sm btn-outline" onclick="switchTab('myir')">Batal</button>
+          </div>
+          <div id="dupWarning" class="warn-box hidden"></div>
+          <div class="grid-2">
+            <div class="form-group">
+              <label>Bulan Periode</label>
+              <select id="irBulan" onchange="checkPeriodDuplicate()"></select>
+            </div>
+            <div class="form-group">
+              <label>Tahun Periode</label>
+              <select id="irTahun" onchange="checkPeriodDuplicate()"></select>
+            </div>
+          </div>
+          <div id="formCompContainer"></div>
+          <div class="total-box">
+            <span>TOTAL IURAN</span>
+            <span class="amt" id="formTotalDisplay">Rp 0</span>
+          </div>
+          <div class="grid-2">
+            <button class="btn btn-outline" onclick="submitIRForm('DRAFT')">Simpan Draft</button>
+            <button class="btn btn-primary" onclick="submitIRForm('SUBMITTED')">Submit</button>
+          </div>
+        </div>
+      </section>
+
+      <!-- TAB: VERIFIKASI BENDAHARA -->
+      <section id="tab-verif" class="tab-section hidden">
+        <div class="card">
+          <div class="card-title">
+            <span>Verifikasi Bendahara</span>
+            <button class="btn btn-sm btn-primary" onclick="switchTab('manual')">+ Manual</button>
+          </div>
+          <div class="grid-2">
+            <div class="form-group">
+              <label>Status</label>
+              <select id="vfStatus" onchange="loadVerifikasi()">
+                <option value="SUBMITTED">Submitted</option>
+                <option value="TERVERIFIKASI">Terverifikasi</option>
+                <option value="DITOLAK">Ditolak</option>
+                <option value="ALL">Semua</option>
+              </select>
+            </div>
+            <div class="form-group">
+              <label>Cari Nama</label>
+              <input type="text" id="vfNama" placeholder="Ketik nama..." oninput="debounceVerif()">
+            </div>
+          </div>
+          <div class="grid-2">
+            <div class="form-group" style="margin-bottom:0;">
+              <label>Bulan</label>
+              <select id="vfBulan" onchange="loadVerifikasi()"></select>
+            </div>
+            <div class="form-group" style="margin-bottom:0;">
+              <label>Tahun</label>
+              <select id="vfTahun" onchange="loadVerifikasi()"></select>
+            </div>
+          </div>
+        </div>
+        <div id="verifList"></div>
+      </section>
+
+      <!-- TAB: INPUT MANUAL BENDAHARA -->
+      <section id="tab-manual" class="tab-section hidden">
+        <div class="card">
+          <div class="card-title">
+            <span>Input IR Manual</span>
+            <button class="btn btn-sm btn-outline" onclick="switchTab('verif')">Kembali</button>
+          </div>
+          <div class="form-group">
+            <label>Pilih Anggota</label>
+            <select id="mnUser" onchange="onManualUserChange()"></select>
+          </div>
+          <div class="grid-2">
+            <div class="form-group"><label>Bulan Periode</label><select id="mnBulan"></select></div>
+            <div class="form-group"><label>Tahun Periode</label><select id="mnTahun"></select></div>
+          </div>
+          <div class="grid-2">
+            <div class="form-group"><label>Bulan Verifikasi</label><select id="mnVBulan"></select></div>
+            <div class="form-group"><label>Tahun Verifikasi</label><select id="mnVTahun"></select></div>
+          </div>
+          <div id="manualCompContainer"></div>
+          <div class="total-box">
+            <span>TOTAL MANUAL</span>
+            <span class="amt" id="manualTotalDisplay">Rp 0</span>
+          </div>
+          <button class="btn btn-green btn-block" onclick="saveManualIR()">Simpan &amp; Langsung Verifikasi</button>
+        </div>
+      </section>
+
+      <!-- TAB: ATUR RATE BENDAHARA -->
+      <section id="tab-rate" class="tab-section hidden">
+        <div class="card">
+          <div class="card-title">Ketentuan / Rate Anggota</div>
+          <div class="form-group" style="margin-bottom:0;">
+            <input type="text" id="rateSearch" placeholder="Cari nama anggota..." oninput="renderRateUsers()">
+          </div>
+        </div>
+        <div id="rateUserList"></div>
+      </section>
+
+      <!-- TAB: KELOLA USER SUPERADMIN -->
+      <section id="tab-admin" class="tab-section hidden">
+        <div class="card">
+          <div class="card-title">
+            <span>Kelola User</span>
+            <button class="btn btn-sm btn-primary" onclick="openCreateUserModal()">+ User Baru</button>
+          </div>
+          <div class="form-group" style="margin-bottom:0;">
+            <input type="text" id="adminSearch" placeholder="Cari nama / username..." oninput="renderAdminUsers()">
+          </div>
+        </div>
+        <div id="adminUserList"></div>
+      </section>
+
+      <!-- TAB: AKUN / UBAH KODE UNIK -->
+      <section id="tab-akun" class="tab-section hidden">
+        <div class="card">
+          <div class="card-title">Ubah Kode Unik</div>
+          <p style="font-size:12px;color:var(--muted);margin-top:0;">
+            Login sebagai <strong id="akunInfo"></strong>
+          </p>
+          <form onsubmit="handleChangeKode(event)">
+            <div class="form-group">
+              <label>Kode Unik Lama</label>
+              <input type="password" id="kodeLama" required>
+            </div>
+            <div class="form-group">
+              <label>Kode Unik Baru (min. 4 karakter)</label>
+              <input type="password" id="kodeBaru" minlength="4" required>
+            </div>
+            <button type="submit" class="btn btn-primary btn-block">Simpan Kode Baru</button>
+          </form>
+        </div>
+      </section>
+    </main>
+
+    <!-- BOTTOM NAVIGATION -->
+    <nav class="bottom-nav" id="bottomNav"></nav>
+  </div>
+
+  <!-- MODAL DETAIL / VERIFIKASI -->
+  <div id="detailModal" class="modal-backdrop" onclick="if(event.target===this) closeModal('detailModal')">
+    <div class="modal-sheet">
+      <div class="card-title">
+        <span id="modalTitle" style="word-break:break-word;">Detail IR</span>
+        <button class="btn btn-sm btn-outline" onclick="closeModal('detailModal')">Tutup</button>
+      </div>
+      <div id="modalBody"></div>
+    </div>
+  </div>
+
+  <!-- MODAL EDIT RATE / CREATE USER -->
+  <div id="formModal" class="modal-backdrop" onclick="if(event.target===this) closeModal('formModal')">
+    <div class="modal-sheet">
+      <div class="card-title">
+        <span id="formModalTitle">Form</span>
+        <button class="btn btn-sm btn-outline" onclick="closeModal('formModal')">Tutup</button>
+      </div>
+      <div id="formModalBody"></div>
+    </div>
+  </div>
+
+  <script>
+    // === WAJIB DIISI: URL Deployment Web App Google Apps Script Anda (/exec) ===
+    const GAS_API_URL = 'https://script.google.com/macros/s/AKfycbzuZE8JWvhuDjpmFL0utqSVhm95HYktofNdiYUeoKJF0RDw9xnWWqZVW6MiOecvZzSO/exec';
+
+    const MONTHS = [
+      '', 'Januari', 'Februari', 'Maret', 'April', 'Mei', 'Juni',
+      'Juli', 'Agustus', 'September', 'Oktober', 'November', 'Desember'
+    ];
+    let STATE = {
+      token: localStorage.getItem('IR_TOKEN') || '',
+      user: null,
+      components: [],
+      myIrs: [],
+      myPage: 1,
+      editIrId: null,
+      rateData: null,
+      adminData: null,
+      verifTimer: null
+    };
+
+    function fmtNum(n) { return parseMoney(n).toLocaleString('id-ID'); }
+    function fmtRp(n) { return 'Rp ' + fmtNum(n); }
+    function parseMoney(val) {
+      if (typeof val === 'number') return isNaN(val) ? 0 : Math.max(0, Math.round(val));
+      const digits = String(val || '').replace(/[^\d]/g, '');
+      return digits ? parseInt(digits, 10) : 0;
+    }
+
+    function bindMoneyInputs(container, onChangeCb) {
+      container.querySelectorAll('input.comp-input').forEach(inp => {
+        inp.addEventListener('focus', () => {
+          if (parseMoney(inp.value) === 0) inp.value = '';
+          else inp.select();
+        });
+        inp.addEventListener('input', () => {
+          const raw = parseMoney(inp.value);
+          inp.value = raw > 0 ? raw.toLocaleString('id-ID') : '';
+          if (onChangeCb) onChangeCb();
+        });
+        inp.addEventListener('blur', () => {
+          const raw = parseMoney(inp.value);
+          inp.value = raw.toLocaleString('id-ID');
+          if (onChangeCb) onChangeCb();
+        });
+      });
+    }
+
+    function showLoader(on) { document.getElementById('loader').style.display = on ? 'flex' : 'none'; }
+    function showToast(msg, type) {
+      const el = document.getElementById('toast');
+      el.textContent = msg;
+      el.className = 'toast ' + (type || '');
+      el.style.display = 'block';
+      clearTimeout(el._t);
+      el._t = setTimeout(() => { el.style.display = 'none'; }, 3200);
+    }
+    function closeModal(id) { document.getElementById(id).classList.remove('open'); }
+
+    async function runGas(fnName, args, onOk, onErr) {
+      if (!GAS_API_URL || GAS_API_URL.indexOf('PASTE_URL') !== -1) {
+        showToast('GAS_API_URL belum diisi di file index.html.', 'err');
+        return;
+      }
+      showLoader(true);
+      try {
+        const resp = await fetch(GAS_API_URL, {
+          method: 'POST',
+          mode: 'cors',
+          credentials: 'omit',
+          redirect: 'follow',
+          headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+          body: JSON.stringify({ action: fnName, args: args || [] })
+        });
+        const text = await resp.text();
+        let json;
+        try { json = JSON.parse(text); }
+        catch (parseErr) { throw new Error('Respon server tidak valid. Pastikan deployment GAS berstatus Anyone.'); }
+        showLoader(false);
+        if (!json.ok) {
+          const msg = json.error || 'Terjadi kesalahan pada server.';
+          if (msg.indexOf('SESSION_EXPIRED') !== -1) {
+            handleLogout(true);
+            showToast('Sesi berakhir, silakan login ulang.', 'err');
+            return;
+          }
+          if (onErr) onErr(msg); else showToast(msg, 'err');
+          return;
+        }
+        if (onOk) onOk(json.data);
+      } catch (err) {
+        showLoader(false);
+        const msg = (err && err.message) ? err.message : String(err);
+        if (onErr) onErr(msg); else showToast('Gagal terhubung ke server: ' + msg, 'err');
+      }
+    }
+
+    function fillMonthSelect(id, includeAll, defaultVal) {
+      const sel = document.getElementById(id);
+      sel.innerHTML = includeAll ? '<option value="0">Semua Bulan</option>' : '';
+      for (let m = 1; m <= 12; m++) sel.innerHTML += `<option value="${m}">${MONTHS[m]}</option>`;
+      if (defaultVal !== undefined) sel.value = String(defaultVal);
+    }
+
+    function fillYearSelect(id, includeAll, defaultVal) {
+      const sel = document.getElementById(id);
+      const curY = new Date().getFullYear();
+      sel.innerHTML = includeAll ? '<option value="0">Semua Tahun</option>' : '';
+      for (let y = curY + 1; y >= 2023; y--) sel.innerHTML += `<option value="${y}">${y}</option>`;
+      if (defaultVal !== undefined) sel.value = String(defaultVal);
+    }
+
+    // ================= AUTH =================
+    window.addEventListener('load', () => {
+      const now = new Date();
+      fillMonthSelect('irBulan', false, now.getMonth() + 1);
+      fillYearSelect('irTahun', false, now.getFullYear());
+      fillYearSelect('myFilterTahun', true, 0);
+      fillMonthSelect('vfBulan', true, 0);
+      fillYearSelect('vfTahun', true, 0);
+      fillMonthSelect('mnBulan', false, now.getMonth() + 1);
+      fillYearSelect('mnTahun', false, now.getFullYear());
+      fillMonthSelect('mnVBulan', false, now.getMonth() + 1);
+      fillYearSelect('mnVTahun', false, now.getFullYear());
+
+      if (STATE.token) {
+        runGas('checkSession', [STATE.token], res => {
+          if (res.valid) enterApp(res.user, res.components);
+          else showLogin();
+        }, () => showLogin());
+      } else {
+        showLogin();
+      }
+    });
+
+    function showLogin() {
+      document.getElementById('loginView').classList.remove('hidden');
+      document.getElementById('appView').classList.add('hidden');
+    }
+
+    function handleLogin(e) {
+      e.preventDefault();
+      const u = document.getElementById('loginUser').value.trim();
+      const k = document.getElementById('loginKode').value.trim();
+      runGas('login', [u, k], res => {
+        STATE.token = res.token;
+        localStorage.setItem('IR_TOKEN', res.token);
+        enterApp(res.user, res.components);
+      });
+    }
+
+    function handleLogout(silent) {
+      const tok = STATE.token;
+      STATE.token = ''; STATE.user = null;
+      localStorage.removeItem('IR_TOKEN');
+      showLogin();
+      if (!silent && tok && GAS_API_URL.indexOf('PASTE_URL') === -1) { fetch(GAS_API_URL, { method: 'POST', mode: 'cors', credentials: 'omit', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: JSON.stringify({ action: 'logout', args: [tok] }) }).catch(() => {}); }
+    }
+
+    function enterApp(user, components) {
+      STATE.user = user;
+      STATE.components = components || [];
+      document.getElementById('loginView').classList.add('hidden');
+      document.getElementById('appView').classList.remove('hidden');
+      document.getElementById('hdrName').textContent = user.nama;
+      document.getElementById('akunInfo').textContent = `${user.nama} (${user.username} — ${user.role})`;
+      buildBottomNav();
+      if (user.role === 'BENDAHARA') switchTab('verif');
+      else if (user.role === 'SUPERADMIN') switchTab('admin');
+      else switchTab('myir');
+    }
+
+    function buildBottomNav() {
+      const r = STATE.user.role;
+      const items = [{ id: 'myir', icon: '📄', label: 'IR Saya' }];
+      if (r === 'BENDAHARA' || r === 'SUPERADMIN') {
+        items.push({ id: 'verif', icon: '✅', label: 'Verifikasi' });
+        items.push({ id: 'rate', icon: '💰', label: 'Rate' });
+      }
+      if (r === 'SUPERADMIN') items.push({ id: 'admin', icon: '👥', label: 'User' });
+      items.push({ id: 'akun', icon: '🔑', label: 'Kode' });
+
+      document.getElementById('bottomNav').innerHTML = items.map(it =>
+        `<button class="nav-btn" data-tab="${it.id}" onclick="switchTab('${it.id}')">
+          <span class="nav-icon">${it.icon}</span><span>${it.label}</span>
+        </button>`
+      ).join('');
+    }
+
+    function switchTab(tabId) {
+      document.querySelectorAll('.tab-section').forEach(s => s.classList.add('hidden'));
+      const target = document.getElementById('tab-' + tabId);
+      if (target) target.classList.remove('hidden');
+      document.querySelectorAll('.nav-btn').forEach(b => b.classList.toggle('active', b.getAttribute('data-tab') === tabId));
+      window.scrollTo(0, 0);
+
+      if (tabId === 'myir') loadMyIR();
+      else if (tabId === 'verif') loadVerifikasi();
+      else if (tabId === 'rate') loadRateUsers();
+      else if (tabId === 'manual') prepareManualIR();
+      else if (tabId === 'admin') loadAdminUsers();
+    }
+
+    // ================= IR SAYA (FILTER + PAGINATION) =================
+    function loadMyIR() {
+      runGas('getMyIR', [STATE.token], res => {
+        STATE.myIrs = res.items || [];
+        STATE.myPage = 1;
+        renderMyIRList();
+      });
+    }
+
+    function renderMyIRList() {
+      const fTahun = Number(document.getElementById('myFilterTahun').value || 0);
+      const pageSize = Number(document.getElementById('myPageSize').value || 5);
+      const filtered = fTahun > 0
+        ? STATE.myIrs.filter(x => x.periode_tahun === fTahun)
+        : STATE.myIrs;
+
+      const wrap = document.getElementById('myIrList');
+      const pager = document.getElementById('myIrPager');
+      if (!filtered.length) {
+        wrap.innerHTML = '<div class="card empty-state">Belum ada data IR untuk filter ini. Tekan tombol <strong>+</strong> untuk membuat isian baru.</div>';
+        pager.classList.add('hidden');
+        return;
+      }
+
+      const totalPages = Math.max(1, Math.ceil(filtered.length / pageSize));
+      if (STATE.myPage > totalPages) STATE.myPage = totalPages;
+      const start = (STATE.myPage - 1) * pageSize;
+      const slice = filtered.slice(start, start + pageSize);
+
+      wrap.innerHTML = slice.map(it => {
+        const verifNote = it.status === 'TERVERIFIKASI' && it.verif_bulan
+          ? `Verif: ${MONTHS[it.verif_bulan]} ${it.verif_tahun}` : '';
+        const draftBtns = it.status === 'DRAFT' ? `
+          <div class="btn-row">
+            <button class="btn btn-sm btn-outline" onclick="openCreateIR(${it.ir_id})">Edit</button>
+            <button class="btn btn-sm btn-primary" onclick="submitDraft(${it.ir_id})">Submit</button>
+            <button class="btn btn-sm btn-danger-outline" onclick="deleteDraft(${it.ir_id})">Hapus</button>
+          </div>` : '';
+        const rejectNote = it.status === 'DITOLAK'
+          ? '<div class="sub" style="color:var(--red);">Ditolak Bendahara. Silakan buat isian baru.</div>' : '';
+        return `
+          <div class="card">
+            <div class="ir-card">
+              <div class="ir-meta">
+                <div class="period">${it.periode_bulan_nama} - ${it.periode_tahun}</div>
+                <div class="amount"><strong>${fmtRp(it.jumlah_total)}</strong> <span class="badge badge-${it.status}">${it.status}</span></div>
+                ${verifNote ? `<div class="sub">${verifNote}</div>` : ''}
+                ${rejectNote}
+              </div>
+              <button class="btn btn-sm btn-blue" onclick="showIRDetail(${it.ir_id}, false)">Detail</button>
+            </div>
+            ${draftBtns}
+          </div>`;
+      }).join('');
+
+      if (totalPages > 1) {
+        pager.classList.remove('hidden');
+        pager.innerHTML = `
+          <button class="btn btn-sm btn-outline" ${STATE.myPage <= 1 ? 'disabled' : ''} onclick="STATE.myPage--; renderMyIRList(); window.scrollTo(0,0);">&laquo; Prev</button>
+          <span>Hal ${STATE.myPage} / ${totalPages} (${filtered.length} data)</span>
+          <button class="btn btn-sm btn-outline" ${STATE.myPage >= totalPages ? 'disabled' : ''} onclick="STATE.myPage++; renderMyIRList(); window.scrollTo(0,0);">Next &raquo;</button>`;
+      } else {
+        pager.classList.add('hidden');
+      }
+    }
+
+    function openCreateIR(editId) {
+      STATE.editIrId = editId || null;
+      runGas('getCreateFormData', [STATE.token, null], res => {
+        STATE.components = res.components || STATE.components;
+        const existing = editId ? STATE.myIrs.find(x => x.ir_id === editId) : null;
+        document.getElementById('formIrHeading').textContent = existing ? 'Edit Draft IR' : 'Buat IR Baru';
+        if (existing) {
+          document.getElementById('irBulan').value = String(existing.periode_bulan);
+          document.getElementById('irTahun').value = String(existing.periode_tahun);
+        }
+        renderComponentInputs('formCompContainer', 'ir-in-', STATE.components, res.rates || {}, existing ? existing.details : null, recalcFormTotal);
+        recalcFormTotal();
+        checkPeriodDuplicate();
+        switchTab('formir');
+      });
+    }
+
+    function renderComponentInputs(containerId, prefix, comps, rates, existingDetails, onInputFn) {
+      const grouped = {};
+      comps.forEach(c => {
+        if (!grouped[c.grup]) grouped[c.grup] = [];
+        grouped[c.grup].push(c);
+      });
+      let html = '';
+      Object.keys(grouped).forEach(grup => {
+        html += `<div class="section-label">${grup}</div>`;
+        grouped[grup].forEach(c => {
+          const val = existingDetails ? (existingDetails[c.nama] || 0) : (c.punyaRate ? (rates[c.nama] || 0) : 0);
+          const rateHint = c.punyaRate ? `<span class="rate-hint">Ketentuan: ${fmtRp(rates[c.nama] || 0)}</span>` : '';
+          html += `
+            <div class="comp-row">
+              <div class="comp-name">${c.nama}${c.wajib ? '<span class="req">*</span>' : ''}${rateHint}</div>
+              <div class="money-wrap">
+                <span class="money-prefix">Rp</span>
+                <input type="text" inputmode="numeric" class="comp-input" data-comp="${c.nama}" id="${prefix}${c.kode}" value="${fmtNum(val)}">
+              </div>
+            </div>`;
+        });
+      });
+      const el = document.getElementById(containerId);
+      el.innerHTML = html;
+      bindMoneyInputs(el, onInputFn);
+    }
+
+    function recalcFormTotal() {
+      let sum = 0;
+      document.querySelectorAll('#formCompContainer input[data-comp]').forEach(i => { sum += parseMoney(i.value); });
+      document.getElementById('formTotalDisplay').textContent = fmtRp(sum);
+    }
+
+    function checkPeriodDuplicate() {
+      const b = Number(document.getElementById('irBulan').value);
+      const t = Number(document.getElementById('irTahun').value);
+      const dup = STATE.myIrs.find(x => x.periode_bulan === b && x.periode_tahun === t && x.ir_id !== STATE.editIrId && x.status !== 'DITOLAK');
+      const box = document.getElementById('dupWarning');
+      if (dup) {
+        box.textContent = `Catatan: Anda sudah memiliki data untuk ${MONTHS[b]} ${t} (${dup.status} - ${fmtRp(dup.jumlah_total)}). Anda tetap diperbolehkan membuat isian tambahan.`;
+        box.classList.remove('hidden');
+      } else {
+        box.classList.add('hidden');
+      }
+    }
+
+    function submitIRForm(mode) {
+      const details = {};
+      document.querySelectorAll('#formCompContainer input[data-comp]').forEach(i => {
+        details[i.getAttribute('data-comp')] = parseMoney(i.value);
+      });
+      if (mode === 'SUBMITTED' && !confirm('Submit IR ke Bendahara? Setelah di-submit, data tidak bisa diedit lagi.')) return;
+      runGas('saveIR', [STATE.token, {
+        ir_id: STATE.editIrId,
+        periode_bulan: Number(document.getElementById('irBulan').value),
+        periode_tahun: Number(document.getElementById('irTahun').value),
+        status: mode,
+        details: details
+      }], () => {
+        showToast(mode === 'DRAFT' ? 'Draft berhasil disimpan.' : 'IR berhasil di-submit ke Bendahara.', 'ok');
+        switchTab('myir');
+      });
+    }
+
+    function submitDraft(irId) {
+      if (!confirm('Submit draft ini ke Bendahara?')) return;
+      runGas('submitDraftIR', [STATE.token, irId], () => {
+        showToast('Draft berhasil di-submit.', 'ok');
+        loadMyIR();
+      });
+    }
+
+    function deleteDraft(irId) {
+      if (!confirm('Hapus draft ini secara permanen?')) return;
+      runGas('deleteDraftIR', [STATE.token, irId], () => {
+        showToast('Draft dihapus.', 'ok');
+        loadMyIR();
+      });
+    }
+
+    // ================= VERIFIKASI BENDAHARA =================
+    let LAST_VERIF_ITEMS = [];
+    function debounceVerif() {
+      clearTimeout(STATE.verifTimer);
+      STATE.verifTimer = setTimeout(loadVerifikasi, 350);
+    }
+
+    function loadVerifikasi() {
+      const filters = {
+        status: document.getElementById('vfStatus').value,
+        nama: document.getElementById('vfNama').value,
+        bulan: Number(document.getElementById('vfBulan').value),
+        tahun: Number(document.getElementById('vfTahun').value)
+      };
+      runGas('getVerifikasiList', [STATE.token, filters], res => {
+        LAST_VERIF_ITEMS = res.items || [];
+        const wrap = document.getElementById('verifList');
+        if (!LAST_VERIF_ITEMS.length) {
+          wrap.innerHTML = '<div class="card empty-state">Tidak ada data yang cocok dengan filter.</div>';
+          return;
+        }
+        wrap.innerHTML = LAST_VERIF_ITEMS.map(it => `
+          <div class="card">
+            <div class="ir-card">
+              <div class="ir-meta">
+                <div class="period">${it.nama}</div>
+                <div class="amount">${it.periode_bulan_nama} ${it.periode_tahun} &bull; <strong>${fmtRp(it.jumlah_total)}</strong></div>
+                <div class="sub">
+                  <span class="badge badge-${it.status}">${it.status}</span>
+                  ${it.verif_bulan ? ` &bull; Verif: ${MONTHS[it.verif_bulan]} ${it.verif_tahun}` : ''}
+                </div>
+              </div>
+              <button class="btn btn-sm ${it.status === 'SUBMITTED' ? 'btn-primary' : 'btn-blue'}" onclick="showIRDetail(${it.ir_id}, true)">
+                ${it.status === 'SUBMITTED' ? 'Proses' : 'Detail'}
+              </button>
+            </div>
+          </div>`).join('');
+      });
+    }
+
+    function showIRDetail(irId, isBendaharaMode) {
+      const pool = isBendaharaMode ? LAST_VERIF_ITEMS : STATE.myIrs;
+      const it = pool.find(x => x.ir_id === irId);
+      if (!it) return;
+
+      document.getElementById('modalTitle').textContent = `${it.nama} — ${it.periode_bulan_nama} ${it.periode_tahun}`;
+      let rowsHtml = '';
+      STATE.components.forEach(c => {
+        const val = it.details[c.nama] || 0;
+        rowsHtml += `<tr><td>${c.nama}</td><td>${fmtRp(val)}</td></tr>`;
+      });
+
+      const now = new Date();
+      const defB = it.verif_bulan || (now.getMonth() + 1);
+      const defT = it.verif_tahun || now.getFullYear();
+      let verifForm = '';
+      if (isBendaharaMode && it.status === 'SUBMITTED' && (STATE.user.role === 'BENDAHARA' || STATE.user.role === 'SUPERADMIN')) {
+        let mOpts = '';
+        for (let m = 1; m <= 12; m++) mOpts += `<option value="${m}" ${m === defB ? 'selected' : ''}>${MONTHS[m]}</option>`;
+        let yOpts = '';
+        for (let y = now.getFullYear() + 1; y >= 2023; y--) yOpts += `<option value="${y}" ${y === defT ? 'selected' : ''}>${y}</option>`;
+
+        verifForm = `
+          <div style="margin-top:14px;padding-top:12px;border-top:2px solid var(--border);">
+            <div style="font-weight:700;margin-bottom:8px;">Tindakan Verifikasi Bendahara</div>
+            <div class="grid-2">
+              <div class="form-group"><label>Bulan Verifikasi</label><select id="actVBulan">${mOpts}</select></div>
+              <div class="form-group"><label>Tahun Verifikasi</label><select id="actVTahun">${yOpts}</select></div>
+            </div>
+            <div class="grid-2">
+              <button class="btn btn-danger-outline" onclick="doProsesVerifikasi(${it.ir_id}, 'DITOLAK')">Tolak IR</button>
+              <button class="btn btn-green" onclick="doProsesVerifikasi(${it.ir_id}, 'TERVERIFIKASI')">Verifikasi</button>
+            </div>
+          </div>`;
+      }
+
+      document.getElementById('modalBody').innerHTML = `
+        <div style="margin-bottom:8px;">
+          <span class="badge badge-${it.status}">${it.status}</span>
+          ${it.verif_bulan ? `<span style="font-size:12px;color:var(--muted);margin-left:6px;">Verif: ${MONTHS[it.verif_bulan]} ${it.verif_tahun} (${it.verif_by})</span>` : ''}
+        </div>
+        <table class="detail-table">
+          ${rowsHtml}
+          <tr style="background:#f0fdf4;"><td><strong>TOTAL</strong></td><td><strong>${fmtRp(it.jumlah_total)}</strong></td></tr>
+        </table>
+        ${verifForm}`;
+      document.getElementById('detailModal').classList.add('open');
+    }
+
+    function doProsesVerifikasi(irId, status) {
+      const msg = status === 'DITOLAK'
+        ? 'Tolak isian ini? Anggota perlu membuat isian baru dari awal.'
+        : 'Konfirmasi uang sudah diterima dan verifikasi IR ini?';
+      if (!confirm(msg)) return;
+      runGas('prosesVerifikasi', [STATE.token, {
+        ir_id: irId,
+        status: status,
+        verif_bulan: Number(document.getElementById('actVBulan').value),
+        verif_tahun: Number(document.getElementById('actVTahun').value)
+      }], () => {
+        closeModal('detailModal');
+        showToast(status === 'TERVERIFIKASI' ? 'IR berhasil diverifikasi.' : 'IR ditolak.', 'ok');
+        loadVerifikasi();
+      });
+    }
+
+    // ================= CREATE MANUAL (BENDAHARA) =================
+    function prepareManualIR() {
+      const populate = () => {
+        const sel = document.getElementById('mnUser');
+        sel.innerHTML = STATE.rateData.users.map(u => `<option value="${u.user_id}">${u.nama} (${u.username})</option>`).join('');
+        onManualUserChange();
+      };
+      if (STATE.rateData) populate();
+      else runGas('getUsersForRate', [STATE.token], res => { STATE.rateData = res; populate(); });
+    }
+
+    function onManualUserChange() {
+      const uid = Number(document.getElementById('mnUser').value);
+      const u = (STATE.rateData.users || []).find(x => x.user_id === uid);
+      renderComponentInputs('manualCompContainer', 'mn-in-', STATE.components, u ? u.rates : {}, null, recalcManualTotal);
+      recalcManualTotal();
+    }
+
+    function recalcManualTotal() {
+      let sum = 0;
+      document.querySelectorAll('#manualCompContainer input[data-comp]').forEach(i => { sum += parseMoney(i.value); });
+      document.getElementById('manualTotalDisplay').textContent = fmtRp(sum);
+    }
+
+    function saveManualIR() {
+      const details = {};
+      document.querySelectorAll('#manualCompContainer input[data-comp]').forEach(i => {
+        details[i.getAttribute('data-comp')] = parseMoney(i.value);
+      });
+      if (!confirm('Simpan IR manual ini sebagai TERVERIFIKASI?')) return;
+      runGas('createManualIR', [STATE.token, {
+        user_id: Number(document.getElementById('mnUser').value),
+        periode_bulan: Number(document.getElementById('mnBulan').value),
+        periode_tahun: Number(document.getElementById('mnTahun').value),
+        verif_bulan: Number(document.getElementById('mnVBulan').value),
+        verif_tahun: Number(document.getElementById('mnVTahun').value),
+        details: details
+      }], () => {
+        showToast('IR Manual berhasil disimpan & diverifikasi.', 'ok');
+        switchTab('verif');
+      });
+    }
+
+    // ================= ATUR RATE (BENDAHARA) =================
+    function loadRateUsers() {
+      runGas('getUsersForRate', [STATE.token], res => {
+        STATE.rateData = res;
+        renderRateUsers();
+      });
+    }
+
+    function renderRateUsers() {
+      const q = (document.getElementById('rateSearch').value || '').toLowerCase();
+      const list = (STATE.rateData ? STATE.rateData.users : []).filter(u =>
+        u.nama.toLowerCase().indexOf(q) !== -1 || u.username.toLowerCase().indexOf(q) !== -1
+      );
+      document.getElementById('rateUserList').innerHTML = list.map(u => {
+        const totalRate = Object.values(u.rates || {}).reduce((a, b) => a + Number(b || 0), 0);
+        return `
+          <div class="card">
+            <div class="ir-card">
+              <div class="ir-meta">
+                <div class="period">${u.nama}</div>
+                <div class="sub">${u.username} &bull; Total Rate: <strong>${fmtRp(totalRate)}</strong></div>
+              </div>
+              <button class="btn btn-sm btn-outline" onclick="openEditRateModal(${u.user_id})">Ubah Rate</button>
+            </div>
+          </div>`;
+      }).join('') || '<div class="card empty-state">Anggota tidak ditemukan.</div>';
+    }
+
+    function openEditRateModal(userId) {
+      const u = STATE.rateData.users.find(x => x.user_id === userId);
+      if (!u) return;
+      document.getElementById('formModalTitle').textContent = 'Ubah Rate — ' + u.nama;
+      const rows = STATE.rateData.rateComponents.map(c => `
+        <div class="comp-row">
+          <div class="comp-name">${c.nama}</div>
+          <div class="money-wrap">
+            <span class="money-prefix">Rp</span>
+            <input type="text" inputmode="numeric" class="comp-input" data-rate-comp="${c.nama}" value="${fmtNum(u.rates[c.nama] || 0)}">
+          </div>
+        </div>`).join('');
+      const body = document.getElementById('formModalBody');
+      body.innerHTML = `
+        ${rows}
+        <button class="btn btn-primary btn-block" style="margin-top:14px;" onclick="saveUserRate(${u.user_id})">Simpan Ketentuan Rate</button>`;
+      bindMoneyInputs(body);
+      document.getElementById('formModal').classList.add('open');
+    }
+
+    function saveUserRate(userId) {
+      const rates = {};
+      document.querySelectorAll('#formModalBody input[data-rate-comp]').forEach(i => {
+        rates[i.getAttribute('data-rate-comp')] = parseMoney(i.value);
+      });
+      runGas('updateUserRate', [STATE.token, userId, rates], res => {
+        closeModal('formModal');
+        showToast(res.message, 'ok');
+        loadRateUsers();
+      });
+    }
+
+    // ================= SUPERADMIN: KELOLA USER =================
+    function loadAdminUsers() {
+      runGas('getAllUsersAdmin', [STATE.token], res => {
+        STATE.adminData = res;
+        renderAdminUsers();
+      });
+    }
+
+    function renderAdminUsers() {
+      const q = (document.getElementById('adminSearch').value || '').toLowerCase();
+      const list = (STATE.adminData ? STATE.adminData.users : []).filter(u =>
+        u.nama.toLowerCase().indexOf(q) !== -1 || u.username.toLowerCase().indexOf(q) !== -1
+      );
+      document.getElementById('adminUserList').innerHTML = list.map(u => `
+        <div class="card">
+          <div class="ir-card">
+            <div class="ir-meta">
+              <div class="period">${u.nama} <span class="badge ${u.is_active ? 'badge-TERVERIFIKASI' : 'badge-DITOLAK'}">${u.role}</span></div>
+              <div class="sub">User: <strong>${u.username}</strong> &bull; Kode: <code>${u.kode_unik}</code></div>
+            </div>
+            <div style="display:flex;gap:5px;flex-shrink:0;">
+              <button class="btn btn-sm btn-outline" onclick="promptResetKode(${u.user_id}, '${u.nama.replace(/'/g, '')}')">Kode</button>
+              <button class="btn btn-sm ${u.is_active ? 'btn-danger-outline' : 'btn-green'}" onclick="toggleActive(${u.user_id}, ${!u.is_active})">${u.is_active ? 'Off' : 'On'}</button>
+            </div>
+          </div>
+        </div>`).join('') || '<div class="card empty-state">User tidak ditemukan.</div>';
+    }
+
+    function openCreateUserModal() {
+      const tplOpts = '<option value="0">-- Isi Rate Manual di Bawah --</option>' +
+        (STATE.adminData.users || []).map(u => `<option value="${u.user_id}">Salin rate dari: ${u.nama}</option>`).join('');
+      const rateInputs = (STATE.adminData.rateComponents || []).map(c => `
+        <div class="comp-row">
+          <div class="comp-name">${c.nama}</div>
+          <div class="money-wrap">
+            <span class="money-prefix">Rp</span>
+            <input type="text" inputmode="numeric" class="comp-input" data-new-rate="${c.nama}" value="0">
+          </div>
+        </div>`).join('');
+
+      document.getElementById('formModalTitle').textContent = 'Tambah User Baru';
+      const body = document.getElementById('formModalBody');
+      body.innerHTML = `
+        <div class="form-group"><label>Nama Lengkap</label><input type="text" id="nuNama" placeholder="Contoh: P. AHMAD"></div>
+        <div class="grid-2">
+          <div class="form-group"><label>Username</label><input type="text" id="nuUsername" placeholder="tanpa spasi"></div>
+          <div class="form-group"><label>Kode Unik Awal</label><input type="text" id="nuKode" value="taman"></div>
+        </div>
+        <div class="form-group">
+          <label>Role</label>
+          <select id="nuRole">
+            <option value="ANGGOTA">ANGGOTA</option>
+            <option value="BENDAHARA">BENDAHARA</option>
+            <option value="SUPERADMIN">SUPERADMIN</option>
+          </select>
+        </div>
+        <div class="form-group">
+          <label>Template Rate Komponen</label>
+          <select id="nuTemplate" onchange="document.getElementById('nuManualRates').style.display = this.value==='0' ? 'block' : 'none'">${tplOpts}</select>
+        </div>
+        <div id="nuManualRates">${rateInputs}</div>
+        <button class="btn btn-primary btn-block" style="margin-top:14px;" onclick="submitCreateUser()">Buat User</button>`;
+      bindMoneyInputs(body);
+      document.getElementById('formModal').classList.add('open');
+    }
+
+    function submitCreateUser() {
+      const rates = {};
+      document.querySelectorAll('#nuManualRates input[data-new-rate]').forEach(i => {
+        rates[i.getAttribute('data-new-rate')] = parseMoney(i.value);
+      });
+      runGas('createUserAdmin', [STATE.token, {
+        nama: document.getElementById('nuNama').value,
+        username: document.getElementById('nuUsername').value,
+        kode_unik: document.getElementById('nuKode').value,
+        role: document.getElementById('nuRole').value,
+        template_user_id: Number(document.getElementById('nuTemplate').value),
+        rates: rates
+      }], res => {
+        closeModal('formModal');
+        showToast(res.message, 'ok');
+        loadAdminUsers();
+      });
+    }
+
+    function promptResetKode(userId, nama) {
+      const baru = prompt('Masukkan kode unik baru untuk ' + nama + ' (min. 4 karakter):');
+      if (!baru) return;
+      runGas('resetUserKodeAdmin', [STATE.token, userId, baru], res => {
+        showToast(res.message, 'ok');
+        loadAdminUsers();
+      });
+    }
+
+    function toggleActive(userId, nextState) {
+      runGas('toggleUserActiveAdmin', [STATE.token, userId, nextState], () => {
+        showToast('Status user diperbarui.', 'ok');
+        loadAdminUsers();
+      });
+    }
+
+    // ================= UBAH KODE UNIK SENDIRI =================
+    function handleChangeKode(e) {
+      e.preventDefault();
+      const lama = document.getElementById('kodeLama').value;
+      const baru = document.getElementById('kodeBaru').value;
+      runGas('ubahKodeUnik', [STATE.token, lama, baru], res => {
+        document.getElementById('kodeLama').value = '';
+        document.getElementById('kodeBaru').value = '';
+        showToast(res.message, 'ok');
+      });
+    }
+  </script>
+</body>
+</html>
