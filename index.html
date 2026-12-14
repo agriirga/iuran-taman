@@ -243,15 +243,42 @@
 
     /* Modal */
     .modal-backdrop {
-      position: fixed; inset: 0; background: rgba(2, 44, 34, 0.55); z-index: 60;
+      position: fixed; inset: 0; background: rgba(2, 44, 34, 0.58); z-index: 60;
       display: none; align-items: flex-end; justify-content: center;
+      padding-top: 44px;
     }
     .modal-backdrop.open { display: flex; }
     .modal-sheet {
-      width: 100%; max-width: 640px; max-height: 88vh; overflow-y: auto;
-      background: #fff; border-radius: 18px 18px 0 0; padding: 16px 14px 24px;
+      width: 100%; max-width: 640px; max-height: calc(100vh - 52px); overflow-y: auto;
+      background: #fff; border-radius: 20px 20px 0 0; padding: 12px 16px 28px;
       border-top: 4px solid var(--accent);
+      box-shadow: 0 -8px 28px rgba(2, 44, 34, 0.25);
     }
+    .modal-handle {
+      width: 44px; height: 4px; border-radius: 999px; background: #cbd5e1;
+      margin: 0 auto 14px;
+    }
+    .modal-header {
+      position: sticky; top: -12px; z-index: 5;
+      background: #fff;
+      padding: 12px 0 12px;
+      margin: 0 0 10px;
+      border-bottom: 1px solid var(--border);
+      display: flex; justify-content: space-between; align-items: center; gap: 10px;
+    }
+    .btn-close-modal {
+      background: linear-gradient(135deg, #dc2626 0%, #b91c1c 100%);
+      color: #fff;
+      border: none;
+      padding: 8px 14px;
+      border-radius: 10px;
+      font-size: 13px;
+      font-weight: 700;
+      display: inline-flex; align-items: center; gap: 6px;
+      box-shadow: 0 3px 10px rgba(220, 38, 38, 0.30);
+      cursor: pointer; white-space: nowrap; flex-shrink: 0;
+    }
+    .btn-close-modal:active { opacity: 0.88; transform: scale(0.98); }
     .detail-table { width: 100%; border-collapse: collapse; font-size: 13px; margin: 10px 0; }
     .detail-table td { padding: 7px 4px; border-bottom: 1px solid var(--border); }
     .detail-table td:last-child { text-align: right; font-weight: 600; font-variant-numeric: tabular-nums; white-space: nowrap; }
@@ -349,8 +376,8 @@
       <section id="tab-formir" class="tab-section hidden">
         <div class="card">
           <div class="card-title">
-            <span id="formIrHeading">Buat IR Baru</span>
-            <button class="btn btn-sm btn-outline" onclick="switchTab('myir')">Batal</button>
+            <button class="btn btn-sm btn-outline" onclick="goBack('myir')">&larr; Kembali</button>
+            <span id="formIrHeading" style="flex:1;text-align:right;">Buat IR Baru</span>
           </div>
           <div id="dupWarning" class="warn-box hidden"></div>
           <div class="grid-2">
@@ -415,8 +442,8 @@
       <section id="tab-manual" class="tab-section hidden">
         <div class="card">
           <div class="card-title">
-            <span>Input IR Manual</span>
-            <button class="btn btn-sm btn-outline" onclick="switchTab('verif')">Kembali</button>
+            <button class="btn btn-sm btn-outline" onclick="goBack('verif')">&larr; Kembali</button>
+            <span style="flex:1;text-align:right;">Input IR Manual</span>
           </div>
           <div class="form-group">
             <label>Pilih Anggota</label>
@@ -493,9 +520,13 @@
   <!-- MODAL DETAIL / VERIFIKASI -->
   <div id="detailModal" class="modal-backdrop" onclick="if(event.target===this) closeModal('detailModal')">
     <div class="modal-sheet">
-      <div class="card-title">
-        <span id="modalTitle" style="word-break:break-word;">Detail IR</span>
-        <button class="btn btn-sm btn-outline" onclick="closeModal('detailModal')">Tutup</button>
+      <div class="modal-handle"></div>
+      <div class="modal-header">
+        <span id="modalTitle" style="font-size:15px;font-weight:700;color:var(--primary-dark);word-break:break-word;">Detail IR</span>
+        <button class="btn-close-modal" onclick="closeModal('detailModal')">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><line x1="18" y1="6" x2="6" y2="18"></line><line x1="6" y1="6" x2="18" y2="18"></line></svg>
+          Tutup
+        </button>
       </div>
       <div id="modalBody"></div>
     </div>
@@ -504,9 +535,13 @@
   <!-- MODAL EDIT RATE / CREATE USER -->
   <div id="formModal" class="modal-backdrop" onclick="if(event.target===this) closeModal('formModal')">
     <div class="modal-sheet">
-      <div class="card-title">
-        <span id="formModalTitle">Form</span>
-        <button class="btn btn-sm btn-outline" onclick="closeModal('formModal')">Tutup</button>
+      <div class="modal-handle"></div>
+      <div class="modal-header">
+        <span id="formModalTitle" style="font-size:15px;font-weight:700;color:var(--primary-dark);word-break:break-word;">Form</span>
+        <button class="btn-close-modal" onclick="closeModal('formModal')">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><line x1="18" y1="6" x2="6" y2="18"></line><line x1="6" y1="6" x2="18" y2="18"></line></svg>
+          Tutup
+        </button>
       </div>
       <div id="formModalBody"></div>
     </div>
@@ -515,7 +550,6 @@
   <script>
     // === WAJIB DIISI: URL Deployment Web App Google Apps Script Anda (/exec) ===
     const GAS_API_URL = 'https://script.google.com/macros/s/AKfycbw6Buui2Sdi_lq50h4TJLznK853qwa1hLOyTie7dWTxrEZIwZHiN8uko-tO-gAZmW2r/exec';
-
     const MONTHS = [
       '', 'Januari', 'Februari', 'Maret', 'April', 'Mei', 'Juni',
       'Juli', 'Agustus', 'September', 'Oktober', 'November', 'Desember'
@@ -526,6 +560,9 @@
       components: [],
       myIrs: [],
       myPage: 1,
+      currentTab: '',
+      homeTab: 'myir',
+      lastBackAt: 0,
       editIrId: null,
       rateData: null,
       adminData: null,
@@ -568,7 +605,54 @@
       clearTimeout(el._t);
       el._t = setTimeout(() => { el.style.display = 'none'; }, 3200);
     }
-    function closeModal(id) { document.getElementById(id).classList.remove('open'); }
+    function openModal(id) {
+      document.getElementById(id).classList.add('open');
+      try {
+        history.pushState({ app: true, tab: STATE.currentTab, modal: id }, '', '#' + STATE.currentTab + '-detail');
+      } catch (e) {}
+    }
+
+    function closeModal(id, fromPop) {
+      const el = document.getElementById(id);
+      if (!el || !el.classList.contains('open')) return;
+      el.classList.remove('open');
+      if (!fromPop && history.state && history.state.modal === id) {
+        history.back();
+      }
+    }
+
+    function goBack(fallbackTab) {
+      if (history.length > 1 && history.state && history.state.tab === STATE.currentTab) {
+        history.back();
+      } else {
+        switchTab(fallbackTab || STATE.homeTab || 'myir');
+      }
+    }
+
+    window.addEventListener('popstate', (e) => {
+      if (!STATE.user) return;
+      const openModals = ['detailModal', 'formModal'].filter(id => document.getElementById(id).classList.contains('open'));
+      if (openModals.length && !(e.state && e.state.modal)) {
+        openModals.forEach(id => closeModal(id, true));
+        return;
+      }
+      if (e.state && e.state.app && e.state.tab) {
+        if (e.state.tab !== STATE.currentTab) {
+          switchTab(e.state.tab, true);
+        }
+        return;
+      }
+      // Di halaman paling awal: tahan tombol Back agar tidak langsung keluar aplikasi
+      const now = Date.now();
+      if (now - STATE.lastBackAt < 2200) {
+        return; // Tekan Back kedua dalam 2 detik -> biarkan keluar
+      }
+      STATE.lastBackAt = now;
+      try {
+        history.pushState({ app: true, tab: STATE.currentTab || STATE.homeTab, modal: null }, '', '#' + (STATE.currentTab || STATE.homeTab));
+      } catch (err) {}
+      showToast('Tekan tombol kembali sekali lagi untuk keluar', '');
+    });
 
     async function runGas(fnName, args, onOk, onErr) {
       if (!GAS_API_URL || GAS_API_URL.indexOf('PASTE_URL') !== -1) {
@@ -678,9 +762,13 @@
       document.getElementById('hdrName').textContent = user.nama;
       document.getElementById('akunInfo').textContent = `${user.nama} (${user.username} — ${user.role})`;
       buildBottomNav();
-      if (user.role === 'BENDAHARA') switchTab('verif');
-      else if (user.role === 'SUPERADMIN') switchTab('admin');
-      else switchTab('myir');
+      const home = user.role === 'BENDAHARA' ? 'verif' : (user.role === 'SUPERADMIN' ? 'admin' : 'myir');
+      STATE.homeTab = home;
+      try {
+        history.replaceState({ app: false, root: true }, '', '#');
+        history.pushState({ app: true, tab: home, modal: null }, '', '#' + home);
+      } catch (e) {}
+      switchTab(home, true);
     }
 
     function buildBottomNav() {
@@ -700,7 +788,14 @@
       ).join('');
     }
 
-    function switchTab(tabId) {
+    function switchTab(tabId, fromPop) {
+      ['detailModal', 'formModal'].forEach(id => document.getElementById(id).classList.remove('open'));
+      if (!fromPop && STATE.currentTab && STATE.currentTab !== tabId) {
+        try {
+          history.pushState({ app: true, tab: tabId, modal: null }, '', '#' + tabId);
+        } catch (e) {}
+      }
+      STATE.currentTab = tabId;
       document.querySelectorAll('.tab-section').forEach(s => s.classList.add('hidden'));
       const target = document.getElementById('tab-' + tabId);
       if (target) target.classList.remove('hidden');
@@ -963,7 +1058,7 @@
           <tr style="background:#f0fdf4;"><td><strong>TOTAL</strong></td><td><strong>${fmtRp(it.jumlah_total)}</strong></td></tr>
         </table>
         ${verifForm}`;
-      document.getElementById('detailModal').classList.add('open');
+      openModal('detailModal');
     }
 
     function doProsesVerifikasi(irId, status) {
@@ -1071,7 +1166,7 @@
         ${rows}
         <button class="btn btn-primary btn-block" style="margin-top:14px;" onclick="saveUserRate(${u.user_id})">Simpan Ketentuan Rate</button>`;
       bindMoneyInputs(body);
-      document.getElementById('formModal').classList.add('open');
+      openModal('formModal');
     }
 
     function saveUserRate(userId) {
@@ -1149,7 +1244,7 @@
         <div id="nuManualRates">${rateInputs}</div>
         <button class="btn btn-primary btn-block" style="margin-top:14px;" onclick="submitCreateUser()">Buat User</button>`;
       bindMoneyInputs(body);
-      document.getElementById('formModal').classList.add('open');
+      openModal('formModal');
     }
 
     function submitCreateUser() {
