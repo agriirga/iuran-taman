@@ -1019,10 +1019,24 @@
 
       document.getElementById('modalTitle').textContent = `${it.nama} — ${it.periode_bulan_nama} ${it.periode_tahun}`;
       let rowsHtml = '';
-      STATE.components.forEach(c => {
-        const val = it.details[c.nama] || 0;
-        rowsHtml += `<tr><td>${c.nama}</td><td>${fmtRp(val)}</td></tr>`;
-      });
+      const inactiveBadge = ' <span style="font-size:10px;padding:1px 6px;border-radius:99px;background:#f1f5f9;color:#64748b;font-weight:600;margin-left:4px;">nonaktif</span>';
+      if (Array.isArray(it.detail_items) && it.detail_items.length) {
+        it.detail_items.forEach(d => {
+          rowsHtml += `<tr><td>${d.nama}${d.aktif === false ? inactiveBadge : ''}</td><td>${fmtRp(d.nilai)}</td></tr>`;
+        });
+      } else {
+        const shown = {};
+        STATE.components.forEach(c => {
+          shown[c.nama] = true;
+          const val = (it.details && it.details[c.nama]) || 0;
+          rowsHtml += `<tr><td>${c.nama}</td><td>${fmtRp(val)}</td></tr>`;
+        });
+        Object.keys(it.details || {}).forEach(k => {
+          if (!shown[k] && Number(it.details[k]) > 0) {
+            rowsHtml += `<tr><td>${k}${inactiveBadge}</td><td>${fmtRp(it.details[k])}</td></tr>`;
+          }
+        });
+      }
 
       const now = new Date();
       const defB = it.verif_bulan || (now.getMonth() + 1);
